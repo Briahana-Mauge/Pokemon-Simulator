@@ -27,17 +27,11 @@ function typeWriter() {
 }
 
 //function that hides fake card when user presses 'get pokemon' button
-const hideMysteryCardShowTidBit = () => {
+const hideMysteryCards = () => {
     let mysteryCard1 = document.querySelector('#load1');
     let mysteryCard2 = document.querySelector('#load2');
-    let tidBit = document.querySelector('#tid-bit');
-    let battleHistory = document.querySelector('.battleHistory');
-    let totalHistory = document.querySelector('#battle-info');
     mysteryCard1.style.display = 'none';
     mysteryCard2.style.display = 'none';
-    tidBit.style.visibility = 'visible';
-    battleHistory.style.visibility = 'visible';
-    totalHistory.innerText = '';
 }
 
 // object of pokemon types and their corresponding color
@@ -112,7 +106,7 @@ const firstPokemon = async () => {
                 let moves = pokemon1.moves;
 
                 //loop for 4 pokemon moves and power points (PP)
-                for (i = 0; i < 4; i++) {
+                for (let i = 0; i < 4; i++) {
                     let move = document.createElement('p');
                     move.setAttribute('id', 'move')
                     move.innerText = `${moves[i].move.name}`;
@@ -154,7 +148,7 @@ const firstPokemon = async () => {
                 newPokeCard1.appendChild(pic1);
                 let moves = pokemon1.moves;
 
-                for (i = 0; i < 4; i++) {
+                for (let i = 0; i < 4; i++) {
                     let move = document.createElement('p');
                     move.innerText = `${moves[i].move.name}`;
                     move.setAttribute('id', 'move')
@@ -218,7 +212,7 @@ const secondPokemon = async () => {
                 let moves = pokemon2.moves;
 
                 //loop for 4 pokemon moves and power points (PP)
-                for (i = 0; i < 4; i++) {
+                for (let i = 0; i < 4; i++) {
                     let move = document.createElement('p');
                     move.innerText = `${moves[i].move.name}`;
                     move.setAttribute('id', 'move');
@@ -261,7 +255,7 @@ const secondPokemon = async () => {
                 newPokeCard2.appendChild(pic2);
                 let moves = pokemon2.moves;
 
-                for (i = 0; i < 4; i++) {
+                for (let i = 0; i < 4; i++) {
                     let move = document.createElement('p');
                     move.innerText = `${moves[i].move.name}`;
                     move.setAttribute('id', 'move');
@@ -282,10 +276,23 @@ const secondPokemon = async () => {
 }
 
 // function that displays pokemon functions, hide temporary cards and plays battle music
-const get2Pokemon = () => {
-    firstPokemon();
-    secondPokemon();
-    hideMysteryCardShowTidBit();
+const get2Pokemon = async () => {
+    let getButton = document.querySelector('#get');
+    let battleButton = document.querySelector('#battle');
+
+    //no battling (or asking for more pokemon) until both fighters have loaded
+    getButton.disabled = true;
+    battleButton.disabled = true;
+    hideMysteryCards();
+
+    try {
+        await Promise.all([firstPokemon(), secondPokemon()]);
+        battleButton.disabled = false;
+    } catch (err) {
+        console.log('oops, there was an error. please try again', err);
+    } finally {
+        getButton.disabled = false;
+    }
     
     //autoplay music when get pokemon button is pressed
     // let audio = document.querySelector('audio');
@@ -294,21 +301,34 @@ const get2Pokemon = () => {
     
 }
 
+//how many results to keep in the recent battles list
+const maxBattles = 5;
+
 // function that allow pokemon to "battle" and randomly declares a winner
 const battlePokemon = () => {
     let totalHistory = document.querySelector('#battle-info');
     let num = Math.floor(Math.random() * 2);
     let firstPokemon = document.querySelector('#name1').innerText;
     let secondPokemon = document.querySelector('#name2').innerText;
-    let win = document.createElement('p')
-    win.setAttribute('id', 'winner');
-    totalHistory.innerText = ''
+    let result = document.createElement('p');
+    let winner = document.createElement('span');
+    let loser = document.createElement('span');
+    winner.setAttribute('class', 'winner');
+    loser.setAttribute('class', 'loser');
 
     if (num === 0) {
-        win.innerText = `${firstPokemon} defeats ${secondPokemon}!`;
-        totalHistory.appendChild(win);
+        winner.innerText = firstPokemon;
+        loser.innerText = secondPokemon;
     } else {
-        win.innerText = `${secondPokemon} defeats ${firstPokemon}!`;
-        totalHistory.appendChild(win);
+        winner.innerText = secondPokemon;
+        loser.innerText = firstPokemon;
     }
+    result.append(winner, ' beat ', loser);
+
+    //newest result goes on top, and the oldest drops off once the list is full
+    totalHistory.prepend(result);
+    if (totalHistory.children.length > maxBattles) {
+        totalHistory.lastElementChild.remove();
+    }
+    document.querySelector('.battleHistory').style.display = 'block';
 }
