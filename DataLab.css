@@ -88,77 +88,85 @@ button:disabled{
     align-items: center;
     gap: 16px;
 }
-#load1, #load2, #pokeCard1, #pokeCard2{
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    justify-items: center;
+.pokeCard{
+    display: flex;
+    flex-direction: column;
     width: 100%;
     max-width: 270px;
-    padding: 5px;
+    padding: 8px;
+    background-color: white; /* the type color replaces this in DataLab.js */
     border: 6px solid gold;
-    border-radius: 10px;
+    border-radius: 12px;
     box-shadow: 6px 6px 5px #888888;
+    color: #1a1a1a;
+    font-weight: 700;
 }
-#load1, #load2{
-    background-color: white;
+/* Name on the left and HP on the right. Long names push HP to a new line. */
+.cardHeader{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 8px;
+    margin-bottom: 6px;
 }
-/* The second Pokémon sometimes loads first, so set the order here */
-#load1, #pokeCard1{
-    order: 1;
-}
-#load2, #pokeCard2{
-    order: 2;
-}
-#name1, #name2, .fake-name1, .fake-name2{
-    grid-row: 1;
-    max-width: 100%;
+.cardName{
     margin: 0;
-    font-size: 18px;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: left;
     overflow-wrap: anywhere; /* long names wrap instead of spilling out */
 }
-#hp1, #hp2, #fake-hp1, #fake-hp2{
-    grid-row: 2;
-    margin: 0 0 10px;
+.cardHp{
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
 }
-#poke1, #poke2, #mystery1, #mystery2{
-    grid-row: 3;
-    grid-column: 1;
-    width: 130px;
-    height: 94px;
-    border: 4.5px outset gold;
-    box-shadow: 4px 4px 3px #888888;
+.cardPicture{
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3; /* saves the space before the picture loads */
+    object-fit: contain;
     background-color: white;
+    border: 3px solid gold;
+    border-radius: 6px 6px 0 0;
 }
-/* The type label sits in the same grid cell as the picture, in its top
-   right corner, so it stays put at every card size */
-.type1, .type2, .fake-type1, .fake-type2{
-    grid-row: 3;
-    grid-column: 1;
-    align-self: start;
-    z-index: 1;
-    margin: 5px 0 0;
-    transform: translateX(calc(60px - 50%));
-    border-bottom: 1px solid lightgray;
-    border-right: 1px solid lightgray;
-    background-color: white;
-    font-size: smaller;
-    font-weight: bolder;
+.cardType{
+    margin: 0 0 8px;
+    padding: 3px;
+    background-color: gold;
+    border-radius: 0 0 6px 6px;
+    font-size: 12px;
+    font-weight: 800;
 }
-ul{
-    margin: 16px 0;
-    padding-left: 0;
+.cardName, .cardType, .moveName{
+    text-transform: capitalize;
 }
-#move, .mm{
-    list-style-type: none;
+/* The see-through white panel keeps moves readable on every type color */
+.cardMoves{
+    flex-grow: 1;
+    margin: 0;
+    padding: 0;
+    background-color: rgba(255, 255, 255, .72);
+    border-radius: 6px;
+    list-style: none;
 }
-#move{
-    max-width: 100%;
-    margin: 14px 0 0;
+.cardMoves li{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 7px;
+    font-size: 13px;
+    line-height: 1.25;
+    text-align: left;
 }
-.power, .pp{
-    display: inline;
-    margin-left: 10px;
+.cardMoves li + li{
+    border-top: 1px solid rgba(0, 0, 0, .18);
+}
+.movePP{
     white-space: nowrap;
 }
 
@@ -210,7 +218,7 @@ ul{
         align-items: stretch;
         justify-content: space-between;
     }
-    #load1, #load2, #pokeCard1, #pokeCard2{
+    .pokeCard{
         flex: 1 1 0;
         min-width: 0;
     }
@@ -224,18 +232,22 @@ ul{
     #instructions p{
         min-height: 1.2em;
     }
-    #load1, #load2, #pokeCard1, #pokeCard2{
+    .pokeCard{
+        padding: 10px;
         border-width: 10px;
     }
-    #pokeCard1, #pokeCard2{
-        min-height: 385px;
-        align-content: stretch; /* spread the moves to fill the card */
+    .cardName{
+        font-size: 23px;
     }
-    #name1, #name2, .fake-name1, .fake-name2{
-        font-size: 24px;
+    .cardHp{
+        font-size: 19px;
     }
-    .power, .pp{
-        margin-left: 20px;
+    .cardType{
+        font-size: 14px;
+    }
+    .cardMoves li{
+        padding: 9px 12px;
+        font-size: 16px;
     }
     #ash, #rocket{
         max-width: 300px;

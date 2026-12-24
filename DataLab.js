@@ -26,12 +26,10 @@ function typeWriter() {
 
 }
 
-//function that hides fake card when user presses 'get pokemon' button
+//function that hides the mystery cards once real pokemon are ready to show
 const hideMysteryCards = () => {
-    let mysteryCard1 = document.querySelector('#load1');
-    let mysteryCard2 = document.querySelector('#load2');
-    mysteryCard1.style.display = 'none';
-    mysteryCard2.style.display = 'none';
+    document.querySelector('#load1').style.display = 'none';
+    document.querySelector('#load2').style.display = 'none';
 }
 
 // object of pokemon types and their corresponding color
@@ -53,229 +51,83 @@ const colorTypes = {
     rock: 'palegoldenrod',
     dragon: 'plum',
     fighting: 'palevioletred',
-    normal: 'olivedrab',
+    normal: '#A9BF62',
 
 }
 
-//function that retrieves the first pokemon and all corresponding data
-const firstPokemon = async () => {
-    let pic1 = document.createElement('img');
-    pic1.setAttribute('id', 'poke1');
-    let first = Math.floor(Math.random() * (810 - 1) + 1);
-
-    let p1 = `https://pokeapi.co/api/v2/pokemon/${first}`;
-    let div = document.querySelector('.data');
-
-    //load data from pokeAPI
-    await axios.get(p1).then((response) => {
-        try {
-            let pokemon1 = response.data;
-            let data = document.querySelector('#pokeCard1');
-
-            if (!data) {
-                //create the pokeCard
-                let pokeCard1 = document.createElement('div');
-                pokeCard1.setAttribute('id', 'pokeCard1');
-                div.appendChild(pokeCard1);
-
-                //change background color of pokeCard based on type
-                let type = pokemon1.types[0].type.name;
-                pokeCard1.style.backgroundColor = colorTypes[type];
-
-                //create element for pokemon type
-                let typeName = document.createElement('h3');
-                typeName.innerText = `${pokemon1.types[0].type.name} `;
-                typeName.setAttribute('class', 'type1');
-                pokeCard1.appendChild(typeName);
-
-                //create element for pokemon name
-                let name1 = document.createElement('h2');
-                name1.innerText = pokemon1.name;
-                name1.setAttribute('id', 'name1');
-                pokeCard1.appendChild(name1);
-
-                //create element for pokemon stats (HP)
-                let hp1 = document.createElement('p');
-                hp1.innerText = `HP: ${pokemon1.stats[5].base_stat}`;
-                hp1.setAttribute('id', 'hp1');
-                pokeCard1.appendChild(hp1);
-
-                //create element for pokemon picture
-                pic1.src = `${pokemon1.sprites.front_shiny}`;
-                pokeCard1.appendChild(pic1);
-                let moves = pokemon1.moves;
-
-                //loop for 4 pokemon moves and power points (PP)
-                for (let i = 0; i < 4; i++) {
-                    let move = document.createElement('p');
-                    move.setAttribute('id', 'move')
-                    move.innerText = `${moves[i].move.name}`;
-                    pokeCard1.appendChild(move);
-                    let moveURL = moves[i].move.url;
-                    axios.get(moveURL).then((response) => {
-                        let eachMove = document.createElement('p');
-                        eachMove.setAttribute('class', 'power');
-                        eachMove.innerText = `PP: ${response.data.pp}`;
-                        move.appendChild(eachMove);
-                    })
-                }
-                //same as above but if there is an existing pokemon being displayed
-            } else {
-                newPokeCard1 = document.createElement('div');
-                newPokeCard1.setAttribute('id', 'pokeCard1');
-                pokeCard1.parentNode.replaceChild(newPokeCard1, pokeCard1);
-
-                let type = pokemon1.types[0].type.name;
-                newPokeCard1.style.backgroundColor = colorTypes[type];
-
-                let newTypeName = document.createElement('h3');
-                newTypeName.innerText = `${pokemon1.types[0].type.name} `;
-                newTypeName.setAttribute('class', 'type1');
-                newPokeCard1.appendChild(newTypeName);
-
-                let name1 = document.createElement('h2');
-                name1.innerText = pokemon1.name;
-                name1.setAttribute('id', 'name1');
-                newPokeCard1.appendChild(name1);
-                div.appendChild(newPokeCard1);
-
-                let hp1 = document.createElement('p');
-                hp1.innerText = `HP: ${pokemon1.stats[5].base_stat}`;
-                hp1.setAttribute('id', 'hp1');
-                newPokeCard1.appendChild(hp1);
-
-                pic1.src = `${pokemon1.sprites.front_shiny}`;
-                newPokeCard1.appendChild(pic1);
-                let moves = pokemon1.moves;
-
-                for (let i = 0; i < 4; i++) {
-                    let move = document.createElement('p');
-                    move.innerText = `${moves[i].move.name}`;
-                    move.setAttribute('id', 'move')
-                    newPokeCard1.appendChild(move);
-                    let moveURL = moves[i].move.url;
-                    axios.get(moveURL).then((response) => {
-                        let eachMove = document.createElement('p');
-                        eachMove.setAttribute('class', 'power')
-                        eachMove.innerText = ` PP: ${response.data.pp}`;
-                        move.appendChild(eachMove)
-                    })
-                }
-            }
-        } catch (err) {
-            console.log('oops, there was an error. please try again', err);
-        }
-    })
+//small helper that makes an element with a class and some text
+const makeElement = (tag, className, text) => {
+    let element = document.createElement(tag);
+    element.setAttribute('class', className);
+    if (text) element.innerText = text;
+    return element;
 }
 
-//function that retrieves the second pokemon and all corresponding data
-const secondPokemon = async () => {
-    let pic2 = document.createElement('img');
-    pic2.setAttribute('id', 'poke2');
-    let second = Math.floor(Math.random() * (810 - 1) + 1);
-    let p2 = `https://pokeapi.co/api/v2/pokemon/${second}`;
-    let div = document.querySelector('.data')
+//function that builds one pokemon card (cardNumber is 1 or 2)
+const buildCard = (pokemon, cardNumber) => {
+    let type = pokemon.types[0].type.name;
 
-    await axios.get(p2).then((response) => {
-        try {
-            let pokemon2 = response.data;
-            let data = document.querySelector('#pokeCard2');
+    //card background color is based on type
+    let card = makeElement('div', 'pokeCard');
+    card.setAttribute('id', `pokeCard${cardNumber}`);
+    card.style.backgroundColor = colorTypes[type];
 
-            if (!data) {
-                let pokeCard2 = document.createElement('div');
-                pokeCard2.setAttribute('id', 'pokeCard2');
-                div.appendChild(pokeCard2)
+    //name on the left, HP on the right
+    let header = makeElement('div', 'cardHeader');
+    let name = makeElement('h2', 'cardName', pokemon.name);
+    name.setAttribute('id', `name${cardNumber}`);
+    let hp = makeElement('p', 'cardHp', `HP ${pokemon.stats[0].base_stat}`);
+    header.append(name, hp);
 
-                let type = pokemon2.types[0].type.name;
-                pokeCard2.style.backgroundColor = colorTypes[type];
+    //large artwork, or the small game sprite if the artwork is missing
+    let picture = makeElement('img', 'cardPicture');
+    let artwork = pokemon.sprites.other?.['official-artwork']?.front_shiny;
+    picture.alt = pokemon.name;
+    picture.onerror = () => {
+        picture.onerror = null;
+        picture.src = pokemon.sprites.front_shiny;
+    };
+    picture.src = artwork || pokemon.sprites.front_shiny;
 
-                let typeName = document.createElement('h3');
-                typeName.innerText = pokemon2.types[0].type.name;
-                typeName.setAttribute('class', 'type2');
-                pokeCard2.appendChild(typeName);
+    let typeRibbon = makeElement('p', 'cardType', `${type} type`);
 
-                let name2 = document.createElement('h2');
-                name2.setAttribute('id', 'name2');
-                name2.innerText = `${pokemon2.name} `;
-                pokeCard2.appendChild(name2);
+    //up to 4 moves, each with its power points (PP)
+    let moves = makeElement('ul', 'cardMoves');
+    pokemon.moves.slice(0, 4).forEach(({ move }) => {
+        let row = document.createElement('li');
+        let moveName = makeElement('span', 'moveName', move.name.replaceAll('-', ' '));
+        let movePP = makeElement('span', 'movePP', 'PP ??');
+        row.append(moveName, movePP);
+        moves.appendChild(row);
 
+        axios.get(move.url)
+            .then((response) => { movePP.innerText = `PP ${response.data.pp}`; })
+            .catch((err) => console.log('could not load PP for', move.name, err));
+    });
 
-                //create element for pokemon stats (HP)
-                let hp2 = document.createElement('p');
-                hp2.innerText = `HP: ${pokemon2.stats[5].base_stat}`;
-                hp2.setAttribute('id', 'hp2');
-                pokeCard2.appendChild(hp2);
-
-                //create element for pokemon picture
-                pic2.src = `${pokemon2.sprites.front_shiny}`;
-                pokeCard2.appendChild(pic2);
-                let moves = pokemon2.moves;
-
-                //loop for 4 pokemon moves and power points (PP)
-                for (let i = 0; i < 4; i++) {
-                    let move = document.createElement('p');
-                    move.innerText = `${moves[i].move.name}`;
-                    move.setAttribute('id', 'move');
-                    pokeCard2.appendChild(move);
-
-                    let moveURL = moves[i].move.url;
-                    axios.get(moveURL).then((response) => {
-                        let eachMove = document.createElement('p');
-                        eachMove.setAttribute('class', 'power');
-                        eachMove.innerText = `PP: ${response.data.pp}`;
-                        move.appendChild(eachMove);
-                    })
-                }
-                //same as above but if there is an existing pokemon being displayed
-            } else {
-                newPokeCard2 = document.createElement('div');
-                newPokeCard2.setAttribute('id', 'pokeCard2');
-                pokeCard2.parentNode.replaceChild(newPokeCard2, pokeCard2)
-
-                let type = pokemon2.types[0].type.name;
-                newPokeCard2.style.backgroundColor = colorTypes[type];
-                div.appendChild(newPokeCard2);
-
-                let newTypeName = document.createElement('h3');
-                newTypeName.innerText = `${pokemon2.types[0].type.name} `;
-                newTypeName.setAttribute('class', 'type2');
-                newPokeCard2.appendChild(newTypeName)
-
-                let name2 = document.createElement('h2');
-                name2.innerText = pokemon2.name;
-                name2.setAttribute('id', 'name2');
-                newPokeCard2.appendChild(name2);
-
-                let hp2 = document.createElement('p');
-                hp2.innerText = `HP: ${pokemon2.stats[5].base_stat}`;
-                hp2.setAttribute('id', 'hp2');
-                newPokeCard2.appendChild(hp2);
-
-                pic2.src = `${pokemon2.sprites.front_shiny}`;
-                newPokeCard2.appendChild(pic2);
-                let moves = pokemon2.moves;
-
-                for (let i = 0; i < 4; i++) {
-                    let move = document.createElement('p');
-                    move.innerText = `${moves[i].move.name}`;
-                    move.setAttribute('id', 'move');
-                    newPokeCard2.appendChild(move);
-                    let moveURL = moves[i].move.url;
-                    axios.get(moveURL).then((response) => {
-                        let eachMove = document.createElement('p');
-                        eachMove.setAttribute('class', 'power');
-                        eachMove.innerText = ` PP: ${response.data.pp}`;
-                        move.appendChild(eachMove);
-                    })
-                }
-            }
-        } catch (err) {
-            console.log('oops, there was an error. please try again', err);
-        }
-    })
+    card.append(header, picture, typeRibbon, moves);
+    return card;
 }
 
-// function that displays pokemon functions, hide temporary cards and plays battle music
+//function that picks a random pokemon (1 to 809) and gets its data from pokeAPI
+const getRandomPokemon = async () => {
+    let id = Math.floor(Math.random() * 809) + 1;
+    let response = await axios.get(`https://pokeapi.co/api/v2/pokemon/${id}`);
+    return response.data;
+}
+
+//function that puts a new card on the page, replacing the old one if there is one
+const showCard = (pokemon, cardNumber) => {
+    let newCard = buildCard(pokemon, cardNumber);
+    let oldCard = document.querySelector(`#pokeCard${cardNumber}`);
+    if (oldCard) {
+        oldCard.replaceWith(newCard);
+    } else {
+        document.querySelector('.data').appendChild(newCard);
+    }
+}
+
+// function that gets two new pokemon and shows their cards
 const get2Pokemon = async () => {
     let getButton = document.querySelector('#get');
     let battleButton = document.querySelector('#battle');
@@ -283,22 +135,19 @@ const get2Pokemon = async () => {
     //no battling (or asking for more pokemon) until both fighters have loaded
     getButton.disabled = true;
     battleButton.disabled = true;
-    hideMysteryCards();
 
     try {
-        await Promise.all([firstPokemon(), secondPokemon()]);
-        battleButton.disabled = false;
+        let [pokemon1, pokemon2] = await Promise.all([getRandomPokemon(), getRandomPokemon()]);
+        hideMysteryCards();
+        showCard(pokemon1, 1);
+        showCard(pokemon2, 2);
     } catch (err) {
         console.log('oops, there was an error. please try again', err);
     } finally {
         getButton.disabled = false;
+        //if loading failed, the previous pokemon (if any) can still battle
+        battleButton.disabled = !document.querySelector('#pokeCard1');
     }
-    
-    //autoplay music when get pokemon button is pressed
-    // let audio = document.querySelector('audio');
-    // audio.play();
-    
-    
 }
 
 //how many results to keep in the recent battles list
